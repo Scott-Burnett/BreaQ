@@ -399,13 +399,37 @@ Step Step::loadFrom(Strip *strip) {
         127
     );
 
-    juce::uint8 velocity = (juce::uint8) nextInt(vmin, vmax);
+    juce::uint8 velocity = (juce::uint8) nextInt(vmin, vmax); 
 
     Step step;
     step.noteNumber = noteNumber;
     step.channel = channel;
     step.velocity = velocity;
     step.strip = strip;
+
+    step.hasValue = true;
+    step.identifier = identifier;
+
+    return step;
+}
+
+//==============================================================================
+Step Step::loadGate(int groupId) {
+    int channel = 1;
+
+    std::uint64_t identifier = nextIdentifier(groupId);
+
+    // Note Number
+    int noteNumber = 8 + groupId;
+
+    // Velocity
+    juce::uint8 velocity = (juce::uint8) 127; 
+
+    Step step;
+    step.noteNumber = noteNumber;
+    step.channel = channel;
+    step.velocity = velocity;
+    step.strip = nullptr;
 
     step.hasValue = true;
     step.identifier = identifier;
@@ -445,10 +469,16 @@ Group::Group() {
 
     currentStrip = nullptr;
 
+    // Sequence
     numSteps = 0;
     step = 0;
     sequence = new Step[MAX_STEPS];
     needsReset = false;
+
+    // Gates
+    numGateSteps = MAX_STEPS * 2;
+    gateStep = 0;
+    gates = new Step[MAX_STEPS * 2];
 
     sequenceLength = 0;
     sequenceLengthMultiplier = 0;
@@ -460,7 +490,7 @@ Group::Group() {
     tjopLengthMultiplier = 0;
 
     density = 0.0f;
-
+    gateDensity = 0.0f;
 }
 
 //==============================================================================
@@ -552,6 +582,15 @@ void Group::createSequence(
             } // Tjop Loop
         } // Interval Loop
     } // Sequence Loop
+}
+
+//==============================================================================
+void Group::createGateSequence(Strip* strips) {
+    this->numGateSteps = numSteps * 2;
+
+    int s = 0;
+
+    int sequenceSteps = this->numGateSteps;
 }
 
 //==============================================================================
@@ -652,6 +691,9 @@ void Group::init(
     densityParameter = vts.getRawParameterValue(
         ParameterNames::groupDensity[id]
     );
+    gateDensityParameter = vts.getRawParameterValue(
+        ParameterNames::groupGateDensity[id]
+    );
 
     vts.getParameter(ParameterNames::groupLength[id])->
         addListener(&listener);
@@ -674,6 +716,8 @@ void Group::init(
     vts.getParameter(ParameterNames::groupSequenceLengthMultiplier[id])->
         addListener(&listener);
     vts.getParameter(ParameterNames::groupDensity[id])->
+        addListener(&listener);
+    vts.getParameter(ParameterNames::groupGateDensity[id])->
         addListener(&listener);
 }
 
@@ -753,6 +797,14 @@ void Group::createParameterLayout(
         },
         0.0f
     ));
+    layout.add(std::make_unique<juce::AudioParameterFloat> (
+        ParameterNames::groupGateDensity[id], 
+        "GateDensity", 
+        juce::NormalisableRange {
+            0.0f, 1.0f, 0.01f, 1.0f, false
+        },
+        0.0f
+    ));
 }
 
 //==============================================================================
@@ -763,6 +815,7 @@ void Group::loadParameters() {
     loop = (bool) loopParameter->load();
 
     density = densityParameter->load();
+    gateDensity = gateDensityParameter->load();
 
     tjopLength = tjopLengthParameter->load() + 1;
     tjopLengthMultiplier = tjopLengthMultiplierParameter->load() + 1;

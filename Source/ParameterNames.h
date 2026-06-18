@@ -10,6 +10,8 @@
 // Note Control Values
 #define NOTE_TAKE_STEP 60
 #define NOTE_SCHEDULE_RESET 61
+#define NOTE_OPEN_GATE 58
+#define NOTE_CLOSE_GATE 59
 
 //==============================================================================
 /*
@@ -34,7 +36,7 @@ public:
     const static std::string stripRepeatLength[32];
     const static std::string stripOffset[32];
     const static std::string stripRange[32];
-
+    
     // Groups
     const static std::string groupEnabled[NUM_GROUPS];
     const static std::string groupLoop[NUM_GROUPS];
@@ -47,6 +49,7 @@ public:
     const static std::string groupSequenceLength[NUM_GROUPS];
     const static std::string groupSequenceLengthMultiplier[NUM_GROUPS];
     const static std::string groupDensity[NUM_GROUPS];
+    const static std::string groupGateDensity[NUM_GROUPS];
 };
 
 //==============================================================================

@@ -1023,6 +1023,13 @@ const std::string ParameterNames::groupDensity[NUM_GROUPS] = {
     "groupDensity3"
 };
 
+const std::string ParameterNames::groupGateDensity[NUM_GROUPS] = {
+    "groupGateDensity0",
+    "groupGateDensity1",
+    "groupGateDensity2",
+    "groupGateDensity3"
+};
+
 // Parameter Options
 const juce::StringArray ParameterOptions::toggleButtonOptions = {
     "On",

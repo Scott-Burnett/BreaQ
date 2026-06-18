@@ -93,6 +93,7 @@ public:
     ~Step();
 
     static Step loadFrom(Strip*);
+    static Step loadGate(int);
     static Step empty();
     static bool differs(Step, Step);
 
@@ -117,10 +118,16 @@ public:
 
     Strip* currentStrip;
 
+    // Sequence
     int step;
     int numSteps;
     Step* sequence;
     bool needsReset;
+
+    // Gate
+    int gateStep;
+    int numGateSteps;
+    Step* gates;
 
     int tjopLength;
     int tjopLengthMultiplier;
@@ -129,6 +136,7 @@ public:
     int sequenceLength;
     int sequenceLengthMultiplier;
     float density;
+    float gateDensity;
 
     Group();
     ~Group();
@@ -139,6 +147,7 @@ public:
     void loadParameters();
 
     void createSequence(Strip* strips);
+    void createGateSequence(Strip* strips);
     void takeStep(juce::MidiBuffer&, int, Strip*);
     void newNote(Step, Step, juce::MidiBuffer&, int);
     void scheduleReset();
@@ -155,6 +164,7 @@ private:
     std::atomic<float>* sequenceLengthParameter = nullptr;
     std::atomic<float>* sequenceLengthMultiplierParameter = nullptr;
     std::atomic<float>* densityParameter = nullptr;
+    std::atomic<float>* gateDensityParameter = nullptr;
 };
 
 //==============================================================================
