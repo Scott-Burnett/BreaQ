@@ -651,6 +651,7 @@ void Group::createSequence(
             s < sequenceSteps &&
             i < intervalSteps) {
 
+choseStrip:
             Strip* strip = 
                 nextFloat() < density
                 ? choose (
@@ -699,7 +700,11 @@ void Group::createSequence(
 
                     if (d > chokeSteps) {
                         // TODO: Fill void here?? Just choose another strip? Wouldnt that be cool!?
-                        next = Step::empty();
+                        // next = Step::empty();
+
+                        // try this instead. Gotta increment everything in 2 places though unfortunately
+                        s++, i++, d++, r++;
+                        goto choseStrip;
                     }
 
                     sequence[s] = next;
